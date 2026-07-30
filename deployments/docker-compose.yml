@@ -1,0 +1,47 @@
+services:
+  api-gateway:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    command: ["/bin/api-gateway"]
+    ports:
+      - "8080:8080"
+    environment:
+      BROKER_DRIVER: "rabbitmq"
+      HTTP_PORT: "8080"
+      RABBITMQ_URL: "amqp://guest:guest@rabbitmq:5672/"
+    depends_on:
+      - rabbitmq
+
+  orchestrator:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    command: ["/bin/orchestrator"]
+    ports:
+      - "9090:9090"
+    environment:
+      BROKER_DRIVER: "rabbitmq"
+      GRPC_PORT: "9090"
+      RABBITMQ_URL: "amqp://guest:guest@rabbitmq:5672/"
+      WORKER_POOL_SIZE: "6"
+    depends_on:
+      - rabbitmq
+
+  courier-simulator:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    command: ["/bin/courier-simulator"]
+    environment:
+      BROKER_DRIVER: "rabbitmq"
+      RABBITMQ_URL: "amqp://guest:guest@rabbitmq:5672/"
+      SIMULATION_DELAY_MS: "1200"
+    depends_on:
+      - rabbitmq
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"

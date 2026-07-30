@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: origin-courier-simulator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: origin-courier-simulator
+  template:
+    metadata:
+      labels:
+        app: origin-courier-simulator
+    spec:
+      containers:
+        - name: simulator
+          image: jeshwinwilliam/go-origin-platform:latest
+          command: ["/bin/courier-simulator"]
+          env:
+            - name: BROKER_DRIVER
+              value: rabbitmq
+            - name: RABBITMQ_URL
+              value: amqp://guest:guest@rabbitmq:5672/
